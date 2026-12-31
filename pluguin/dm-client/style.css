@@ -1,0 +1,30 @@
+:root { color-scheme: dark; --bg: #151618; --card: #1f2023; --line: #34363c; --text: #e8e8ea; --muted: #a2a4ab; --accent: #7c5cff; --danger: #e5484d; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+header, #tools, #tabs, .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+header { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 16px; margin: 0 12px 0 0; }
+h2 { font-size: 15px; margin: 4px 0; }
+h3 { font-size: 13px; margin: 10px 0 2px; color: var(--muted); }
+#status { margin-left: auto; color: var(--muted); }
+button, select, input { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button[aria-pressed="true"], button.primary { background: var(--accent); border-color: var(--accent); }
+button.danger { border-color: var(--danger); }
+input[type="number"] { width: 72px; }
+input[type="checkbox"] { width: auto; }
+#requests .row { padding: 8px 14px; background: #2b2450; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 340px; }
+#stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#tools, #tabs { padding: 8px; border-bottom: 1px solid var(--line); }
+#map { flex: 1; min-height: 0; width: 100%; touch-action: none; cursor: grab; }
+aside { border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+#panel { overflow: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.item { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.item.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.item .grow { flex: 1; }
+.muted { color: var(--muted); }
+.note { white-space: pre-wrap; background: var(--card); border-radius: 8px; padding: 8px 10px; }
+@media (max-width: 800px) { body { height: auto; } main { grid-template-columns: 1fr; } #map { height: 60vh; flex: none; } aside { border-left: 0; } }

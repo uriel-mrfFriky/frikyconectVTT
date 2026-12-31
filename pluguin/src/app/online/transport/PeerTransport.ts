@@ -25,7 +25,17 @@ function refuse(connection: DataConnection): void {
  * Hosts a session under a fresh id. A taken id is retried once with another;
  * any other failure before the id opens rejects.
  */
-export async function createPeerHost(options: PeerServerOptions): Promise<HostTransport> {
+/** `id`: keep the same host id (and so the same join link) as before; a fresh one is used if it stays taken. */
+export async function createPeerHost(options: PeerServerOptions, id?: string): Promise<HostTransport> {
+  // The signalling server holds a reloaded page's old id for a few seconds.
+  for (let tries = 0; id && tries < 4; tries++) {
+    try {
+      return await openHost(options, id);
+    } catch (error) {
+      if ((error as TransportError).code !== 'unavailable-id') throw error;
+      await new Promise((resolve) => window.setTimeout(resolve, 3000));
+    }
+  }
   try {
     return await openHost(options);
   } catch (error) {
@@ -42,9 +52,8 @@ interface HalfLink {
   timer: number;
 }
 
-function openHost(options: PeerServerOptions): Promise<HostTransport> {
+function openHost(options: PeerServerOptions, id: string = peerHostId()): Promise<HostTransport> {
   return new Promise((resolve, reject) => {
-    const id = peerHostId();
     const peer = new Peer(id, peerOptions(options));
     const connectionListeners = new Set<(link: PeerLink) => void>();
     const errorListeners = new Set<(error: TransportError) => void>();

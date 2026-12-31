@@ -15,6 +15,11 @@ export default defineConfig([
   globalIgnores(["dist/", "dist-page/", ".page-test/", "node_modules/", "vendor/", "packages/atlas-shared/src/app/", "packages/**/*.mjs", "tests/", "scripts/", "docs/", "vite/", "**/*.test.*", "*.js", "*.cjs", "*.mjs", "*.config.mts", "*.config.ts"]),
   ...obsidianmd.configs.recommended,
   {
+    // The DM's table (`dm-client/`) is a plain web page too, and asks before it throws anything away.
+    files: ["dm-client/**"],
+    rules: { "no-restricted-globals": "off", "no-alert": "off", "obsidianmd/prefer-create-el": "off" },
+  },
+  {
     files: SCRIPT_FILES,
     rules: {
       // "Atlas" is the product name. `ignoreWords` rather than `brands`,

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https: wss: http: ws: blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>FrikyConect · DM</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <h1>Mesa del DM</h1>
+    <label>Escena <select id="scene"></select></label>
+    <span id="status" role="status">Cargando la campaña…</span>
+    <button id="copy-link" type="button" disabled>Copiar enlace para jugadores</button>
+  </header>
+  <div id="requests" aria-live="polite"></div>
+  <main>
+    <section id="stage">
+      <nav id="tools" aria-label="Herramientas">
+        <button data-tool="move" type="button" aria-pressed="true">Mover</button>
+        <button data-tool="reveal" type="button" aria-pressed="false">Revelar zona</button>
+        <button data-tool="hide" type="button" aria-pressed="false">Tapar zona</button>
+        <button id="fog-all" type="button">Tapar todo</button>
+        <button id="fog-none" type="button">Sin niebla</button>
+        <select id="add-npc" aria-label="Agregar personaje no jugador"></select>
+      </nav>
+      <canvas id="map" aria-label="Mapa de la escena"></canvas>
+    </section>
+    <aside>
+      <nav id="tabs">
+        <button data-tab="token" type="button" aria-pressed="true">Selección</button>
+        <button data-tab="combat" type="button" aria-pressed="false">Combate</button>
+        <button data-tab="players" type="button" aria-pressed="false">Jugadores</button>
+        <button data-tab="dice" type="button" aria-pressed="false">Dados</button>
+      </nav>
+      <div id="panel"></div>
+    </aside>
+  </main>
+  <script type="module" src="./main.mts"></script>
+</body>
+</html>
