@@ -128,6 +128,8 @@ export type ControlMessage =
   | { v: 1; type: 'laser'; sceneId: string; points: ScenePoint[]; lifted: boolean; dt?: number[]; color?: string; from?: string; size?: number }
   /** GM to one player: the tokens they control, with exact numbers and stat block (`atlas-host/src/sheets/sheets.ts`); never to anyone else. */
   | { v: 1; type: 'token-sheets'; entries: TokenSheet[] }
+  /** GM to players: something to show over a token (a spell and its die, damage, healing). */
+  | { v: 1; type: 'fx'; tokenId: string; kind: 'roll' | 'damage' | 'heal' | 'note'; label: string; value: number | null; sides: number | null; natural: number | null }
   /** Player to GM: a roll from their own sheet, by where it is on it; the GM finds the formula on its own copy. */
   | { v: 1; type: 'sheet-roll'; tokenId: string; roll: SheetRollRef }
   | { v: 1; type: 'sheet-edit'; tokenId: string; edit: SheetEdit }
@@ -255,6 +257,8 @@ const VALIDATORS: Record<ControlMessage['type'], (m: Fields) => boolean> = {
     // Atlas's laser size, 8 to 100; an older page sends none and is drawn at the default.
     && (m.size === undefined || (isNumber(m.size) && m.size >= 8 && m.size <= 100)),
   'token-sheets': (m) => isTokenSheets(m.entries),
+  fx: (m) => isSceneId(m.tokenId) && (['roll', 'damage', 'heal', 'note'] as unknown[]).includes(m.kind) && isString(m.label, 80)
+    && [m.value, m.sides, m.natural].every((n) => n === null || (typeof n === 'number' && Number.isFinite(n))),
   'sheet-roll': (m) => isSceneId(m.tokenId) && isSheetRollRef(m.roll),
   'sheet-edit': (m) => isSceneId(m.tokenId) && isSheetEdit(m.edit),
   'sheet-play': (m) => isSceneId(m.tokenId) && isPlayAction(m.action),

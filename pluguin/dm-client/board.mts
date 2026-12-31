@@ -96,6 +96,14 @@ export class Board {
     }
   }
 
+  /** Where a token is on the screen, for what shows over it. */
+  screenOf(tokenId: string): { x: number; y: number; r: number } | null {
+    const token = table().tokens[tokenId];
+    if (!token) return null;
+    const box = this.canvas.getBoundingClientRect();
+    return { x: box.left + this.offset.x + token.x * this.zoom, y: box.top + this.offset.y + token.y * this.zoom, r: this.radius(token) * this.zoom };
+  }
+
   draw(preview?: { x: number; y: number; width: number; height: number }): void {
     const ratio = window.devicePixelRatio || 1;
     const { clientWidth, clientHeight } = this.canvas;
@@ -123,6 +131,13 @@ export class Board {
       ctx.strokeStyle = token.id === this.selected ? '#ffd60a' : token.statblockPath ? '#4cc2ff' : '#ff6b6b';
       ctx.stroke();
       const hp = token.resources?.hp;
+      if (hp && hp.max > 0) {
+        const share = Math.max(0, Math.min(1, hp.current / hp.max));
+        ctx.fillStyle = '#000c';
+        ctx.fillRect(token.x - r, token.y - r - 12, r * 2, 9);
+        ctx.fillStyle = share > 0.5 ? '#22c55e' : share > 0.25 ? '#f59e0b' : '#ef4444';
+        ctx.fillRect(token.x - r + 1, token.y - r - 11, (r * 2 - 2) * share, 7);
+      }
       const label = `${token.name}${hp ? ` · ${hp.current}/${hp.max}` : ''}`;
       ctx.font = '16px system-ui';
       ctx.textAlign = 'center';

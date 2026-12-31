@@ -4,7 +4,7 @@
  * so it imports nothing from Obsidian.
  */
 import type { DiceSelection } from '@atlas-vtt/shared/rules';
-import { decodeControl, encodeControl, type DeviceProof, type PresencePlayer, type TableProof } from './protocol';
+import { decodeControl, encodeControl, type ControlMessage, type DeviceProof, type PresencePlayer, type TableProof } from './protocol';
 import { PlayerSceneInbox } from './playerSessionScene';
 import type { BoardCamera, BoardCutscene, BoardExtras, CutsceneCamera } from './scene/boardTypes';
 import { CutsceneExtrasInbox, mergeBoardExtras } from './scene/cutsceneExtrasInbox';
@@ -87,6 +87,8 @@ export interface PlayerSessionOptions {
   /** The sheets of the tokens this player controls (`token-sheets`): their exact numbers and stat blocks. */
   onSheets?(entries: readonly TokenSheet[]): void;
   onSheetEditResult?(tokenId: string, ok: boolean): void;
+  /** Something to show over a token. */
+  onFx?(fx: Extract<ControlMessage, { type: 'fx' }>): void;
   /** Someone else's ping, for the scene `sceneId`. */
   onPing?(ping: PlayerPing): void;
   /**
@@ -427,6 +429,9 @@ export class PlayerSession {
         break;
       case 'token-sheets':
         this.options.onSheets?.(message.entries);
+        break;
+      case 'fx':
+        this.options.onFx?.(message);
         break;
       case 'sheet-edit-result':
         this.options.onSheetEditResult?.(message.tokenId, message.ok);

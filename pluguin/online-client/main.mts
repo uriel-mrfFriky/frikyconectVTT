@@ -31,6 +31,7 @@ import { DiceTrayView } from './diceTrayView.mts';
 import { fillList } from './fillList.mts';
 import { decodeImage } from './imageDecoder.mts';
 import { MapView, type MapViewOptions } from './mapView.mts';
+import { FxLayer } from './fxLayer.mts';
 import { SceneSwitch } from './sceneSwitch.mts';
 import { CutsceneKeeper } from '../src/app/online/scene/cutsceneKeeper';
 import { BoardSceneView } from '../src/app/online/obsidian/BoardSceneView';
@@ -397,6 +398,9 @@ const turnBanner = new TurnBannerView({
   },
 });
 
+/** Spells, dice and damage over the tokens. */
+const effects = new FxLayer((tokenId) => map?.screenOf(tokenId) ?? null);
+
 /** The map, and the widget and initiative lists, shown only on the table screen. */
 function renderScene(): void {
   const view = pageScreen(sessionState, scene !== null);
@@ -489,6 +493,7 @@ if (!target) {
         map.setSheets(entries);
       },
       onSheetEditResult: (tokenId, ok) => sheets.editResult(tokenId, ok),
+      onFx: (fx) => effects.show(fx),
       onPinNote: (answer) => map.receiveNote(answer),
       onBoardOffer: (available, dice) => {
         log.event('board offer', { available });

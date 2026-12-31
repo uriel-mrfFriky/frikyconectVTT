@@ -268,6 +268,17 @@ export class MapView {
     this.tools.select(tool);
   }
 
+  /** Where a token players see is on the screen, in viewport pixels; null for one they do not. */
+  screenOf(tokenId: string): { x: number; y: number; r: number } | null {
+    const token = this.scene?.tokens[tokenId];
+    if (!token || !this.scene) return null;
+    const at = this.moves.overlay().positions.get(tokenId) ?? token;
+    const cell = this.scene.grid?.size ?? 70;
+    const screen = this.camera.toScreen({ x: at.x, y: at.y });
+    const box = this.options.canvas.getBoundingClientRect();
+    return { x: box.left + screen.x, y: box.top + screen.y, r: (token.size * cell * this.camera.current().zoom) / 2 };
+  }
+
   /** The camera follows the GM's again (the Follow GM button). */
   /** Brings a token into view: the camera glides to it. Nothing for a token players do not see. */
   private findToken(tokenId: string): void {

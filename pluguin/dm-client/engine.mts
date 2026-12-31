@@ -3,6 +3,8 @@
  * hosting. Atlas's API is stood in for by the repo's in-memory implementation, so Obsidian is not needed.
  */
 import type { InitiativeEntry, SceneSnapshot } from '@atlas-vtt/api-types';
+import type { Fx } from '../online-client/fxLayer.mts';
+import { resourceShowsFor } from '../src/app/online/scene/resourceVisibility';
 import { FakeAtlas } from '../tests/fake/FakeAtlas';
 import { fakeConnectPlugin, fakeWorkspaceApp } from '../tests/fake/fakeWorkspace';
 import { memorySettings } from '../tests/unit/connect/memorySettings';
@@ -31,12 +33,14 @@ export interface Saved {
   sheets: Record<string, Front>;
   /** Character note → the player name that plays it. */
   owners: Record<string, string>;
+  /** What happened at the table, newest first: the DM's eyes only. */
+  log: Array<{ at: number; text: string }>;
 }
 
 function load(): Saved {
   let saved: Partial<Saved> = {};
   try { saved = JSON.parse(localStorage.getItem(STORE) ?? '{}') as Partial<Saved>; } catch { /* A broken save starts over. */ }
-  const state: Saved = { current: 0, scenes: {}, sheets: {}, owners: {}, ...saved };
+  const state: Saved = { current: 0, scenes: {}, sheets: {}, owners: {}, log: [], ...saved };
   for (const scene of scenes) state.scenes[scene.mapPath] ??= { tokens: structuredClone(scene.tokens), fog: structuredClone(scene.fog), combat: null };
   for (const [path, front] of Object.entries(savedSheets)) {
     state.sheets[path] ??= structuredClone(front);
@@ -143,6 +147,7 @@ export function changed(): void {
   syncCharacters();
   push();
   assignControl();
+  hpChanges();
   save();
   redraw();
   for (const listener of sheetListeners) listener();
@@ -196,21 +201,89 @@ export function act(path: string, action: PlayAction): boolean {
   const front = state.sheets[path];
   if (!front || !applyPlayAction(front, action)) return false;
   changed();
+  const token = Object.values(table().tokens).find((t) => t.statblockPath === path);
+  const said: Partial<Record<PlayAction['kind'], string>> = { slot: 'usa un espacio de conjuro', resource: 'usa un recurso', 'long-rest': 'hace un descanso largo', 'short-rest': 'hace un descanso corto', 'level-up': 'sube de nivel' };
+  const what = said[action.kind];
+  if (token && what && !('delta' in action && action.delta < 0)) {
+    note(`${token.name} ${what}`);
+    effect({ tokenId: token.id, kind: 'note', label: what, value: null, sides: null, natural: null });
+  }
   return true;
 }
 
-export function roll(formula: string, secret: boolean): void {
-  const request = { formula, mapPath: scene().mapPath, rolledBy: 'DM' };
-  if (!secret) {
-    ext.dice.roll(request);
-    return;
-  }
-  // A secret roll never reaches the dice log players hear.
+export function note(text: string): void {
+  state.log.unshift({ at: Date.now(), text });
+  state.log.length = Math.min(state.log.length, 300);
+  save();
+  redraw();
+}
+
+/** A roll nobody hears of yet. */
+function quietRoll(formula: string, rolledBy: string) {
   const quiet = new FakeAtlas({ capabilities: ['dice'] });
   quiet.dice.setRandom(Math.random);
-  const result = quiet.connect(fakeConnectPlugin(fakeWorkspaceApp().app)).dice.roll({ formula, rolledBy: 'DM' });
+  return quiet.connect(fakeConnectPlugin(fakeWorkspaceApp().app)).dice.roll({ formula, rolledBy });
+}
+
+/** Shows `fx` on the DM's screen and to the players who see that token. */
+export const fxListeners = new Set<(fx: Fx) => void>();
+function effect(fx: Fx): void {
+  for (const listener of fxListeners) listener(fx);
+  if (!hosted || !hosted.scenes.shownSlot()?.lastSent?.tokens[fx.tokenId]) return;
+  for (const player of players()) hosted.session.send(player.playerId, { v: 1, type: 'fx', ...fx });
+}
+
+const spanish = (label: string): string => label.replace(/ attack$/i, ' · ataque').replace(/ damage$/i, ' · daño');
+
+/**
+ * Atlas's dice, as the players' rolls reach them here. Connect folds the spell or skill into the roller's name
+ * ("gasty: Eldritch Blast attack") and advantage into the formula: they are told apart again, for the log and for what
+ * shows over the token of whoever threw it.
+ */
+function throwDice(request: { formula: string; rolledBy?: string | undefined }, tokenId?: string) {
+  const [who = 'DM', ...rest] = (request.rolledBy ?? 'DM').split(': ');
+  const ability = spanish(rest.join(': '));
+  const result = quietRoll(request.formula, who);
+  ext.dice.publish({ ...result, ...(ability ? { source: { type: 'statblock' as const, abilityName: ability } } : {}) });
+  // One die, or the one kept of an advantage pair.
+  const kept = result.rolls.filter((die) => !(die as { dropped?: boolean }).dropped);
+  const die = kept.length === 1 ? kept[0]! : null;
+  const token = tokenId ?? Object.values(table().tokens).find((t) => t.statblockPath && state.owners[t.statblockPath]?.trim().toLowerCase() === who.trim().toLowerCase())?.id;
+  note(`${who}${ability ? ` usa ${ability}` : ' tira'}: ${request.formula} = ${result.total}`);
+  if (token) effect({ tokenId: token, kind: 'roll', label: (ability || request.formula).slice(0, 80), value: result.total, sides: die?.max ?? null, natural: die?.value ?? null });
+  return result;
+}
+
+export function roll(formula: string, secret: boolean, cast?: { name: string; tokenId: string }): void {
+  if (!secret) {
+    const token = cast && table().tokens[cast.tokenId];
+    throwDice({ formula, rolledBy: cast ? `DM: ${cast.name}` : 'DM' }, token && !token.isHidden ? token.id : undefined);
+    return;
+  }
+  // A secret roll never reaches the players.
+  const result = quietRoll(formula, 'DM');
   rolls.unshift({ who: 'DM', formula, total: result.total, secret: true });
-  redraw();
+  note(`DM tira en secreto: ${formula} = ${result.total}`);
+}
+
+/** Damage and healing float over the tokens whose hit points players may see. */
+let lastHp = new Map<string, number>();
+function hpChanges(): void {
+  const now = new Map<string, number>();
+  for (const token of Object.values(table().tokens)) {
+    const hp = token.resources?.hp;
+    if (!hp) continue;
+    const key = `${scene().mapPath}:${token.id}`;
+    now.set(key, hp.current);
+    const before = lastHp.get(key);
+    if (before === undefined || before === hp.current) continue;
+    const by = hp.current - before;
+    note(`${token.name}: ${by < 0 ? `recibe ${-by} de daño` : `recupera ${by}`} (${hp.current}/${hp.max})`);
+    const fx: Fx = { tokenId: token.id, kind: by < 0 ? 'damage' : 'heal', label: '', value: Math.abs(by), sides: null, natural: null };
+    if (token.statblockPath || (token as { showBar?: boolean }).showBar) effect(fx);
+    else for (const listener of fxListeners) listener(fx);
+  }
+  lastHp = now;
 }
 
 export const players = () => hosted?.session.getPlayers().filter((p) => p.status === 'admitted') ?? [];
@@ -237,7 +310,9 @@ export async function start(pageUrl: string): Promise<void> {
     redraw();
   });
 
-  const deps = sessionDeps(ext, { dice: ext.dice, lasers: ext.lasers, lighting: null, tokens: ext.tokens, statblocks });
+  // Players' rolls come through here, to keep the spell's name and show it over them.
+  const dice3 = { ...ext.dice, roll: (request: Parameters<typeof throwDice>[0]) => throwDice(request) };
+  const deps = sessionDeps(ext, { dice: dice3, lasers: ext.lasers, lighting: null, tokens: ext.tokens, statblocks });
   const { presented, playerViewSettings, views, tokenControl, dice, diceRules, sheets, laser, pings, templates, tabScenes: _tabs, ...rest } = deps;
   hosted = await hostSession({
     tokenControl, dice, diceRules, sheets, laser, pings, templates,
@@ -263,7 +338,19 @@ export async function start(pageUrl: string): Promise<void> {
       read: async (path: string) => bytes.get(path)!.slice(0),
       onChange: () => () => undefined,
     },
-    views, scene: { presented, settings: playerViewSettings, ...rest }, isCurrent: () => true,
+    views,
+    scene: {
+      presented, settings: playerViewSettings, ...rest,
+      // The party's health bars are everyone's to see; an NPC's only if the DM says so, and without numbers.
+      resourceVisibility: {
+        forMap: (mapPath: string | null) => {
+          const tokens = Object.entries(table().tokens);
+          const shows = Object.fromEntries(tokens.map(([id, t]) => [id, { hp: t.statblockPath ? 'both' as const : (t as { showBar?: boolean }).showBar ? 'bar' as const : 'hidden' as const }]));
+          return resourceShowsFor({ tokens: mapPath ? { [mapPath]: shows } : {}, statblocks: {} }, mapPath);
+        },
+        subscribe: (listener: () => void) => { sheetListeners.add(listener); return () => { sheetListeners.delete(listener); }; },
+      },
+    }, isCurrent: () => true,
   } as HostEnvironment, null);
   joinUrl = hosted!.joinUrl;
   // Players who come or go change who is told what.

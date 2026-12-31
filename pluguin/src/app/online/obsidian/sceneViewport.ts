@@ -14,6 +14,8 @@ import type { MeasureChoice } from '../view/tools/MeasureTool';
 import type { PlayerTool } from '../view/tools/PlayerTools';
 
 export interface SceneViewport {
+  /** Where a token is on the screen, for what shows over it; only the 2D map tells. */
+  screenOf?(tokenId: string): { x: number; y: number; r: number } | null;
   setScene(scene: PlayerScene | null): void;
   setSheets(entries: readonly TokenSheet[]): void;
   setGmCamera(camera: SceneCamera | null): void;

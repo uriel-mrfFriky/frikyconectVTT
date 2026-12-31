@@ -526,6 +526,8 @@ export class SceneSwitch implements SceneViewport {
   receiveSpells(sceneId: string, spells: readonly MapSpell[], asks: readonly SpellRequest[] = []): void { this.spells = { sceneId, list: spells, asks }; this.board?.receiveSpells(sceneId, spells, asks); }
   /** The board left a token's eyes by itself (Escape, Leave): the Eyes button follows. */
   eyesChanged(): void { this.showEyes(); }
+  /** Where a token is on the 2D map, for what shows over it; null on the 3D board. */
+  screenOf(tokenId: string): { x: number; y: number; r: number } | null { return this.board ? null : this.view.screenOf?.(tokenId) ?? null; }
   receivePing(ping: PlayerPing): void { this.view.receivePing(ping); }
   receiveLaser(laser: PlayerLaser): void { this.view.receiveLaser(laser); }
   refresh(): void {

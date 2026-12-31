@@ -4,9 +4,10 @@ import './style.css';
 import { readPlayState } from '../packages/atlas-host/src/sheets/playState';
 import { collection, library, npcNotes, scenes, type Token } from './campaign.mts';
 import {
-  act, changed, joinUrl, mapSize, onChange, players, redraw, requests, roll, rolls, scene, showScene, start, state, table,
+  act, changed, fxListeners, joinUrl, mapSize, note, onChange, players, redraw, requests, roll, scene, showScene, start, state, table,
 } from './engine.mts';
 import { Board, type Tool } from './board.mts';
+import { FxLayer } from '../online-client/fxLayer.mts';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 type Child = Node | string | null | false;
@@ -22,6 +23,9 @@ let tab = 'token';
 let picking: Map<string, { on: boolean; initiative: number }> | null = null;
 const panel = $('panel');
 const board = new Board($<HTMLCanvasElement>('map'), () => { tab = 'token'; render(); });
+
+const effects = new FxLayer((tokenId) => board.screenOf(tokenId));
+fxListeners.add((fx) => effects.show(fx));
 
 const d20 = (): number => 1 + Math.floor(Math.random() * 20);
 function initiativeRoll(token: Token): number {
@@ -45,7 +49,9 @@ function tokenPanel(): Child[] {
     else if (hp) update({ resources: { ...token.resources, hp: { ...hp, current: Math.max(0, Math.min(hp.max, hp.current + delta)) } } });
   };
   const max = number(hp?.max ?? 10);
-  const note = [...npcNotes].find(([name]) => (token.name ?? '').startsWith(name.split(' ')[0]!))?.[1];
+  const npcNote = [...npcNotes].find(([name]) => (token.name ?? '').startsWith(name.split(' ')[0]!))?.[1];
+  const spell = h('input', { placeholder: 'Hechizo o ataque' }) as HTMLInputElement;
+  const formula = h('input', { value: '1d20', size: 7 }) as HTMLInputElement;
   return [
     h('h2', { textContent: token.name }),
     hp ? h('div', { textContent: `Puntos de vida: ${hp.current} / ${hp.max}${play?.hp.temp ? ` (+${play.hp.temp} temporales)` : ''}` }) : null,
@@ -69,8 +75,16 @@ function tokenPanel(): Child[] {
       button('Descanso largo', () => act(path, { kind: 'long-rest' }))) : null,
     play ? h('h3', { textContent: `Nivel ${play.level}` }) : null,
     ...(play?.slots ?? []).map((slot) => h('div', { textContent: `${slot.name}: ${slot.max - slot.used} / ${slot.max}` })),
-    note ? h('h3', { textContent: 'Tus notas (solo DM)' }) : null,
-    note ? h('div', { className: 'note', textContent: note }) : null,
+    !play && hp ? h('label', { className: 'row' }, h('input', {
+      type: 'checkbox', checked: (token as { showBar?: boolean }).showBar === true,
+      onchange: (e: Event) => update({ showBar: (e.target as HTMLInputElement).checked } as Partial<Token>),
+    }), 'Los jugadores ven su barra de vida') : null,
+    h('h3', { textContent: 'Lanzar desde esta ficha' }),
+    h('div', { className: 'row' }, spell, formula, button('Lanzar', () => {
+      try { roll(formula.value, false, { name: spell.value.trim() || token.name, tokenId: token.id }); } catch { alert('No entiendo esa tirada. Ejemplo: 2d6+3'); }
+    }, 'primary')),
+    npcNote ? h('h3', { textContent: 'Tus notas (solo DM)' }) : null,
+    npcNote ? h('div', { className: 'note', textContent: npcNote }) : null,
   ];
 }
 
@@ -91,6 +105,7 @@ function combatPanel(): Child[] {
       if (next >= combat.entries.length) combat.round++;
       if (next < 0) { if (combat.round <= 1) return; combat.round--; }
       combat.current = (next + combat.entries.length) % combat.entries.length;
+      note(`Turno de ${combat.entries[combat.current]!.name} (ronda ${combat.round})`);
       changed();
     };
     return [
@@ -99,7 +114,7 @@ function combatPanel(): Child[] {
         h('span', { className: 'grow', textContent: e.name }), h('strong', { textContent: String(e.initiative) }),
         button('✕', () => { removeFromCombat(e.tokenId); changed(); }))),
       h('div', { className: 'row' }, button('Turno anterior', () => step(-1)), button('Siguiente turno', () => step(1), 'primary')),
-      button('Terminar combate', () => { table().combat = null; changed(); }, 'danger'),
+      button('Terminar combate', () => { table().combat = null; note('Termina el combate'); changed(); }, 'danger'),
     ];
   }
   if (!picking) {
@@ -129,6 +144,7 @@ function combatPanel(): Child[] {
         if (!entries.length) return;
         table().combat = { entries, current: 0, round: 1 };
         picking = null;
+        note('Empieza el combate');
         changed();
       }, 'primary'),
       button('Cancelar', () => { picking = null; redraw(); })),
@@ -168,7 +184,8 @@ function dicePanel(): Child[] {
   return [
     h('div', { className: 'row' }, formula, button('Tirar', throwIt, 'primary')),
     h('label', { className: 'row' }, secret, 'Tirada secreta (no la ven los jugadores)'),
-    ...rolls.map((r) => h('div', { className: 'item', textContent: `${r.who}: ${r.formula} = ${r.total}${r.secret ? ' (secreta)' : ''}` })),
+    h('h3', { textContent: 'Registro de la mesa (solo DM)' }),
+    ...state.log.map((entry) => h('div', { className: 'item', textContent: `${new Date(entry.at).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })} · ${entry.text}` })),
   ];
 }
 
