@@ -13,6 +13,7 @@ import type { PlayerScene, ScenePoint } from './scene/sceneTypes';
 import type { DiceLogEntry, OfferedDiceRules, PhysicalRoll, PlayerLaser } from './tools/toolMessages';
 import type { AdvantageSide, SheetRollRef, TokenSheet } from '../../../packages/atlas-host/src/sheets/sheets';
 import type { SheetEdit } from '../../../packages/atlas-host/src/sheets/sheetEdit';
+import type { PlayAction } from '../../../packages/atlas-host/src/sheets/playState';
 import type { PinNoteAnswer } from './tools/pinNotes';
 import type { PlayerPing } from './tools/pings';
 import type { MapTemplate } from './tools/templates';
@@ -257,6 +258,12 @@ export class PlayerSession {
   sendSheetRoll(tokenId: string, roll: SheetRollRef): boolean {
     if (this.finished || this.state.status !== 'admitted' || !this.link) return false;
     this.link.send('control', encodeControl({ v: 1, type: 'sheet-roll', tokenId, roll }));
+    return true;
+  }
+
+  sendSheetPlay(tokenId: string, action: PlayAction): boolean {
+    if (this.finished || this.state.status !== 'admitted' || !this.link) return false;
+    this.link.send('control', encodeControl({ v: 1, type: 'sheet-play', tokenId, action }));
     return true;
   }
 

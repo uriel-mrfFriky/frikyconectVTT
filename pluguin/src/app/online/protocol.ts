@@ -12,6 +12,7 @@ import type { BoardCamera, BoardCutscene, BoardExtras } from './scene/boardTypes
 import { isBoardCamera, isBoardCutscene, isBoardExtras, isBoardPart, isCutsceneKeyName, isCutsceneRunId, isCutscenePose } from './scene/boardValidation';
 import { ADVANTAGE_SIDES, isSheetRollRef, isTokenSheets, type AdvantageSide, type SheetRollRef, type TokenSheet } from '../../../packages/atlas-host/src/sheets/sheets';
 import { isSheetEdit, type SheetEdit } from '../../../packages/atlas-host/src/sheets/sheetEdit';
+import { isPlayAction, type PlayAction } from '../../../packages/atlas-host/src/sheets/playState';
 import { isPingPoint } from './tools/pings';
 import { isArPose, type ArPose } from './tools/arViews';
 import { isArTable, type ArSurvey } from './tools/arTable';
@@ -131,6 +132,7 @@ export type ControlMessage =
   | { v: 1; type: 'sheet-roll'; tokenId: string; roll: SheetRollRef }
   | { v: 1; type: 'sheet-edit'; tokenId: string; edit: SheetEdit }
   | { v: 1; type: 'sheet-edit-result'; tokenId: string; ok: boolean }
+  | { v: 1; type: 'sheet-play'; tokenId: string; action: PlayAction }
   /** A ping at a world point of `sceneId`. Players send it without `from`; the GM relays it with `from` and the colour. */
   | { v: 1; type: 'map-ping'; sceneId: string; x: number; y: number; from?: string; color?: string }
   /**
@@ -190,7 +192,7 @@ type Vec3 = { x: number; y: number; z: number };
 
 /** What an admitted player may send besides `ping`, `pong` and `bye`; the GM drops every other type from a player. */
 export const PLAYER_MESSAGE_TYPES: ReadonlySet<ControlMessage['type']> = new Set<ControlMessage['type']>([
-  'scene-resync', 'token-move', 'dice-roll', 'dice-result', 'laser', 'sheet-roll', 'sheet-edit', 'map-ping', 'map-template', 'note-request', 'board-request', 'ar-view', 'ar-survey', 'map-spell', 'player-color', 'cutscene-ready',
+  'scene-resync', 'token-move', 'dice-roll', 'dice-result', 'laser', 'sheet-roll', 'sheet-edit', 'sheet-play', 'map-ping', 'map-template', 'note-request', 'board-request', 'ar-view', 'ar-survey', 'map-spell', 'player-color', 'cutscene-ready',
 ]);
 
 export type Decoded =
@@ -255,6 +257,7 @@ const VALIDATORS: Record<ControlMessage['type'], (m: Fields) => boolean> = {
   'token-sheets': (m) => isTokenSheets(m.entries),
   'sheet-roll': (m) => isSceneId(m.tokenId) && isSheetRollRef(m.roll),
   'sheet-edit': (m) => isSceneId(m.tokenId) && isSheetEdit(m.edit),
+  'sheet-play': (m) => isSceneId(m.tokenId) && isPlayAction(m.action),
   'sheet-edit-result': (m) => isSceneId(m.tokenId) && typeof m.ok === 'boolean',
   'map-template': (m) => isSceneId(m.sceneId) && [m.add, m.remove, m.clear].filter((part) => part !== undefined).length === 1
     && (m.add === undefined || (typeof m.add === 'object' && m.add !== null && isTemplateDraft(m.add)))

@@ -10,6 +10,7 @@ import { ABILITY_NAMES, modifierOf, rollableName, textParts, type AdvantageSide,
 import { toolIconUrl, type ToolIconName } from '../src/app/online/page/toolIcons';
 import { iconElement } from './icons.mts';
 import { renderCard } from './cardView.mts';
+import type { PlayAction, PlayState } from '../packages/atlas-host/src/sheets/playState';
 import { EDIT_FIELDS, LIST_FIELDS, isEditableSheet, type EditField, type EditableSheet, type EditItem, type SheetEdit } from '../packages/atlas-host/src/sheets/sheetEdit';
 
 export interface SheetViewOptions {
@@ -23,6 +24,7 @@ export interface SheetViewOptions {
   /** Asks the GM to roll on the sheet of `tokenId`; false when it could not be sent. */
   onRoll(tokenId: string, roll: SheetRollRef): boolean;
   onEdit?(tokenId: string, edit: SheetEdit): boolean;
+  onPlay?(tokenId: string, action: PlayAction): boolean;
   /** Whether this drawer's surface has the keyboard: inside Obsidian other panes' Escape must not close it. */
   active?: () => boolean;
   doc?: Document;
@@ -213,12 +215,65 @@ export class SheetView {
       (roll, label, title, advantage) => this.rollButton(entry.tokenId, roll, label, title, advantage),
       (link, roll, title, advantage) => this.wireRoll(link, entry.tokenId, roll, title, advantage),
     ) : []));
+    if (entry?.play && this.options.onPlay) body.prepend(this.playPanel(entry.tokenId, entry.play));
     if (entry?.editable && this.options.onEdit) {
       const button = this.el('button', 'sheet-edit-button', 'Edit character');
       button.type = 'button';
       button.onclick = () => this.startEdit(entry.tokenId, entry.editable!);
       body.prepend(button);
     }
+  }
+
+  /** Hit points, spell slots, hit dice and spell rolls: each button asks the GM for one change. */
+  private playPanel(tokenId: string, play: PlayState): HTMLElement {
+    const panel = this.el('div', 'sheet-play');
+    const act = (label: string, action: PlayAction, disabled = false, title = label): HTMLButtonElement => {
+      const button = this.el('button', 'sheet-roll', label);
+      button.type = 'button';
+      button.disabled = disabled;
+      button.setAttribute('aria-label', title);
+      button.onclick = () => { this.options.onPlay?.(tokenId, action); };
+      return button;
+    };
+    const row = (label: string, ...children: HTMLElement[]): void => {
+      const line = this.el('div', 'sheet-bonuses');
+      line.append(this.el('span', 'sheet-label', label), ...children);
+      panel.append(line);
+    };
+    const { current, max, temp } = play.hp;
+    const amount = this.el('input', 'sheet-play-amount');
+    amount.type = 'number'; amount.min = '1'; amount.max = '999'; amount.value = '1';
+    amount.setAttribute('aria-label', 'Amount');
+    const typed = (label: string, make: (value: number) => PlayAction): HTMLButtonElement => {
+      const button = this.el('button', 'sheet-roll', label);
+      button.type = 'button';
+      button.onclick = () => {
+        const value = Math.trunc(Number(amount.value));
+        if (value >= 1 && value <= 999) this.options.onPlay?.(tokenId, make(value));
+      };
+      return button;
+    };
+    row(`Hit points ${current} / ${max}${temp ? ` (+${temp} temp)` : ''}`, amount,
+      typed('Damage', (value) => ({ kind: 'hp', delta: -value })),
+      typed('Heal', (value) => ({ kind: 'hp', delta: value })),
+      typed('Set temp', (value) => ({ kind: 'temp', value })));
+    const pools = (kind: 'slot' | 'hitdie', list: PlayState['slots']): void => {
+      for (const pool of list) {
+        row(`${pool.name}: ${pool.max - pool.used} / ${pool.max}`,
+          act('Use', { kind, index: pool.index, delta: 1 }, pool.used >= pool.max, `Use ${pool.name}`),
+          act('Recover', { kind, index: pool.index, delta: -1 }, pool.used <= 0, `Recover ${pool.name}`));
+      }
+    };
+    pools('slot', play.slots);
+    pools('hitdie', play.hitDice);
+    for (const spell of play.spells) {
+      if (!spell.attack && !spell.damage) continue;
+      row(spell.name,
+        ...(spell.attack ? [act(`Attack ${spell.attack}`, { kind: 'spell', index: spell.index, part: 'attack' }, false, `${spell.name} attack`)] : []),
+        ...(spell.damage ? [act(`Damage ${spell.damage}`, { kind: 'spell', index: spell.index, part: 'damage' }, false, `${spell.name} damage`)] : []));
+    }
+    row('Rest', act('Long rest', { kind: 'long-rest' }));
+    return panel;
   }
 
   private clearEdit(): void {
