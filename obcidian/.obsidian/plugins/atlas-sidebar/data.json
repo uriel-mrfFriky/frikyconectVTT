@@ -1,0 +1,64 @@
+{
+  "tabHeaderBottom": true,
+  "tabHeaderRightAlign": true,
+  "splitTabHeader": false,
+  "roomySidebar": true,
+  "showTreeLines": false,
+  "defaultLeftSidebarTabs": false,
+  "zenNewTab": true,
+  "atlasPin": true,
+  "dailyNoteButton": true,
+  "showFilesTab": true,
+  "showSearchTab": true,
+  "showNewTab": true,
+  "showTabList": true,
+  "showSidebarToggle": true,
+  "showFileNavHeader": true,
+  "showRootTabBar": false,
+  "showRibbon": false,
+  "showViewHeader": true,
+  "showTrafficLights": false,
+  "showStatusBar": false,
+  "showVaultName": false,
+  "showScrollbars": false,
+  "showTooltips": true,
+  "highlightActiveLine": true,
+  "showPropertiesReading": false,
+  "scrollOffsetEnabled": true,
+  "scrollOffsetPercentage": true,
+  "scrollOffsetValue": "25",
+  "showSearchSuggestions": false,
+  "showSearchCounts": true,
+  "showModalInstructions": true,
+  "tabs": {
+    "essentials": [
+      {
+        "kind": "pin",
+        "id": "my9884jojjkuma",
+        "path": "Capitulo 1 - Consejo de Aguasprofundas/C1 - Segunda sesión.md"
+      }
+    ],
+    "spaces": [
+      {
+        "id": "my97r76yn27h7j",
+        "name": "Home",
+        "icon": "castle",
+        "pinned": [
+          {
+            "kind": "folder",
+            "id": "my97t92yx6py59",
+            "name": "Maps",
+            "collapsed": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "my9878kx8ypscz",
+        "name": "New space",
+        "icon": "map",
+        "pinned": []
+      }
+    ]
+  }
+}

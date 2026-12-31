@@ -1,0 +1,13 @@
+{
+  "mapPath": "atlas-vtt/collections/Default/scenes/Consejo 02 - Sala de reunión.atlasmap",
+  "atlasRecord": {
+    "format": 1,
+    "type": "scene",
+    "name": "Consejo 02 - Sala de reunión",
+    "collection": "Default",
+    "tags": [],
+    "id": "scene-consejo-sala",
+    "createdAt": 1798657228779,
+    "modifiedAt": 1798657228779
+  }
+}

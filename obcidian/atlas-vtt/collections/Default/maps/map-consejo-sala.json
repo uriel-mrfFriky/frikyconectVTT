@@ -1,0 +1,21 @@
+{
+  "id": "map-consejo-sala",
+  "name": "Consejo 02 - Sala de reunión",
+  "mapFilePath": "atlas-vtt/assets/Consejo - Sala de reunión.png",
+  "tags": [],
+  "collection": "Default",
+  "createdAt": 1798657228779,
+  "modifiedAt": 1798657228779,
+  "atlasRecord": {
+    "format": 1,
+    "type": "map",
+    "name": "Consejo 02 - Sala de reunión",
+    "mapFilePath": "atlas-vtt/assets/Consejo - Sala de reunión.png",
+    "collection": "Default",
+    "tags": [],
+    "id": "map-consejo-sala",
+    "createdAt": 1798657228779,
+    "modifiedAt": 1798657228779,
+    "thumbnailPath": "atlas-vtt/assets/thumbnails/Consejo_-_Sala_de_reuni_n-fb173281.webp"
+  }
+}

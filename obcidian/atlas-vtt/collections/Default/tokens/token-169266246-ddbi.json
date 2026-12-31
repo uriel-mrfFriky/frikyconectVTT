@@ -1,0 +1,18 @@
+{
+  "atlasRecord": {
+    "format": 1,
+    "type": "token",
+    "showRing": true,
+    "name": "Kaela (lauti)",
+    "imagePath": "Characters/Images/Kaela (lauti)_169266246.png",
+    "size": 1,
+    "statblockPath": "Characters/Kaela (lauti).md",
+    "playerCharacter": true,
+    "collection": "Default",
+    "tags": [],
+    "thumbnailPath": "Characters/Images/Kaela (lauti)_169266246.png",
+    "id": "token-169266246-ddbi",
+    "createdAt": 1798655176391,
+    "modifiedAt": 1798655176391
+  }
+}

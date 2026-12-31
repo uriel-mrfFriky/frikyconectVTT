@@ -1,0 +1,185 @@
+{
+  "nodes": [
+    {
+      "id": "group-session-0",
+      "type": "group",
+      "x": -55,
+      "y": -165,
+      "width": 1100,
+      "height": 425,
+      "color": "4",
+      "label": "Primera sesión"
+    },
+    {
+      "id": "group-session-1",
+      "type": "group",
+      "x": -55,
+      "y": 355,
+      "width": 1100,
+      "height": 425,
+      "color": "4",
+      "label": "Segunda sesión"
+    },
+    {
+      "id": "group-session-2",
+      "type": "group",
+      "x": -55,
+      "y": 875,
+      "width": 1100,
+      "height": 425,
+      "color": "4",
+      "label": "Tercera sesión"
+    },
+    {
+      "id": "group-session-3",
+      "type": "group",
+      "x": -55,
+      "y": 1395,
+      "width": 1100,
+      "height": 425,
+      "color": "4",
+      "label": "Cuarta sesión"
+    },
+    {
+      "id": "0000000000000005",
+      "type": "file",
+      "file": "Capitulo 1 - Consejo de Aguasprofundas/C1 - Tercera sesión.md",
+      "x": 0,
+      "y": 1040,
+      "width": 340,
+      "height": 160,
+      "color": "#4C8DFF"
+    },
+    {
+      "id": "0000000000000006",
+      "type": "file",
+      "file": "Capitulo 1 - Consejo de Aguasprofundas/C1 - Cuarta sesión.md",
+      "x": 0,
+      "y": 1560,
+      "width": 340,
+      "height": 160,
+      "color": "#4C8DFF"
+    },
+    {
+      "id": "0000000000000007",
+      "type": "file",
+      "file": "Capitulo 1 - Consejo de Aguasprofundas/C1 - Puntuación del Consejo.md",
+      "x": 0,
+      "y": 2080,
+      "width": 340,
+      "height": 160,
+      "color": "#A675E8"
+    },
+    {
+      "id": "000000000000000f",
+      "type": "file",
+      "file": "Enemigos - Magos Rojos de Thay.md",
+      "x": 650,
+      "y": 1655,
+      "width": 340,
+      "height": 130,
+      "color": "#E05252"
+    },
+    {
+      "id": "0000000000000003",
+      "type": "file",
+      "file": "Capitulo 1 - Consejo de Aguasprofundas/C1 - Primera sesión.md",
+      "x": 0,
+      "y": 0,
+      "width": 340,
+      "height": 160,
+      "color": "#4C8DFF"
+    },
+    {
+      "id": "0000000000000004",
+      "type": "file",
+      "file": "Capitulo 1 - Consejo de Aguasprofundas/C1 - Segunda sesión.md",
+      "x": 0,
+      "y": 520,
+      "width": 340,
+      "height": 160,
+      "color": "#4C8DFF"
+    },
+    {
+      "id": "000000000000000c",
+      "type": "file",
+      "file": "Ficha - Neronvain.md",
+      "x": 650,
+      "y": 945,
+      "width": 340,
+      "height": 130,
+      "color": "#F59E0B"
+    },
+    {
+      "id": "0000000000000001",
+      "type": "file",
+      "file": "Capitulo 1 - Consejo de Aguasprofundas/Capitulo 1 - Consejo de Aguasprofundas.md",
+      "x": -15,
+      "y": -600,
+      "width": 370,
+      "height": 220,
+      "color": "#4C8DFF"
+    },
+    {
+      "width": 370,
+      "x": 650,
+      "id": "edb0811cb1d44f8c",
+      "file": "04 - Facciones y fuerzas aliadas.md",
+      "color": "#36B87E",
+      "y": -600,
+      "height": 220,
+      "type": "file"
+    }
+  ],
+  "edges": [
+    {
+      "id": "00000000000003ea",
+      "fromNode": "0000000000000003",
+      "fromSide": "bottom",
+      "toNode": "0000000000000004",
+      "toSide": "top"
+    },
+    {
+      "id": "00000000000003eb",
+      "fromNode": "0000000000000004",
+      "fromSide": "bottom",
+      "toNode": "0000000000000005",
+      "toSide": "top"
+    },
+    {
+      "id": "00000000000003ec",
+      "fromNode": "0000000000000005",
+      "fromSide": "bottom",
+      "toNode": "0000000000000006",
+      "toSide": "top"
+    },
+    {
+      "id": "00000000000003ed",
+      "fromNode": "0000000000000006",
+      "fromSide": "bottom",
+      "toNode": "0000000000000007",
+      "toSide": "top"
+    },
+    {
+      "id": "00000000000003f2",
+      "fromNode": "0000000000000005",
+      "fromSide": "right",
+      "toNode": "000000000000000c",
+      "toSide": "left"
+    },
+    {
+      "id": "00000000000003f5",
+      "fromNode": "0000000000000006",
+      "fromSide": "right",
+      "toNode": "000000000000000f",
+      "toSide": "left"
+    },
+    {
+      "toSide": "left",
+      "fromNode": "0000000000000001",
+      "id": "a0b55114a7d24a1e",
+      "toNode": "edb0811cb1d44f8c",
+      "fromSide": "right"
+    }
+  ]
+}

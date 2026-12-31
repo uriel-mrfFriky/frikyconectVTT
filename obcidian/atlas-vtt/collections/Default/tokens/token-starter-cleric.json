@@ -1,0 +1,17 @@
+{
+  "atlasRecord": {
+    "format": 1,
+    "name": "Cleric",
+    "imagePath": "atlas-vtt/assets/Cleric_1798580360935_2cpoam.webp",
+    "collection": "Default",
+    "tags": [
+      "Class"
+    ],
+    "showRing": true,
+    "type": "token",
+    "id": "token-starter-cleric",
+    "createdAt": 1798580360940,
+    "modifiedAt": 1798580360940,
+    "thumbnailPath": "atlas-vtt/assets/thumbnails/Cleric_1798580360935_2cpoam-16cc1b34.webp"
+  }
+}

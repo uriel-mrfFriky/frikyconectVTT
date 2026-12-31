@@ -1,0 +1,16 @@
+{
+  "atlasRecord": {
+    "format": 1,
+    "type": "token",
+    "showRing": true,
+    "name": "Leosin Erlanthar",
+    "imagePath": "atlas-vtt/assets/Consejo - Leosin.png",
+    "size": 1,
+    "collection": "Default",
+    "tags": [],
+    "thumbnailPath": "atlas-vtt/assets/Consejo - Leosin.png",
+    "id": "token-consejo-leosin",
+    "createdAt": 1798657228779,
+    "modifiedAt": 1798657228779
+  }
+}

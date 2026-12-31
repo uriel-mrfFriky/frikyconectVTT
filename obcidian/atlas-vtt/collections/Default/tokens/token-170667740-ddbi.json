@@ -1,0 +1,18 @@
+{
+  "atlasRecord": {
+    "format": 1,
+    "type": "token",
+    "showRing": true,
+    "name": "Kael Veyr (negrito)",
+    "imagePath": "Characters/Images/Kael Veyr_170667740.png",
+    "size": 1,
+    "statblockPath": "Characters/Kael Veyr (negrito).md",
+    "playerCharacter": true,
+    "collection": "Default",
+    "tags": [],
+    "thumbnailPath": "Characters/Images/Kael Veyr_170667740.png",
+    "id": "token-170667740-ddbi",
+    "createdAt": 1798655431902,
+    "modifiedAt": 1798655431902
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "atlasRecord": {
+    "format": 1,
+    "type": "token",
+    "showRing": true,
+    "name": "Remallia 'Remi' Haventree",
+    "imagePath": "atlas-vtt/assets/Consejo - Remallia.png",
+    "size": 1,
+    "collection": "Default",
+    "tags": [],
+    "thumbnailPath": "atlas-vtt/assets/Consejo - Remallia.png",
+    "id": "token-consejo-remallia",
+    "createdAt": 1798657228779,
+    "modifiedAt": 1798657228779
+  }
+}

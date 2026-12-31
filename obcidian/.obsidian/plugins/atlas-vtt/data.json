@@ -1,0 +1,13 @@
+{
+  "tokenRing": "atlas:iron-slim",
+  "onboarding": {
+    "completed": {
+      "welcome": true,
+      "dashboard": true,
+      "assets": true,
+      "map": true,
+      "online": true
+    }
+  },
+  "dragDistance": "combat"
+}

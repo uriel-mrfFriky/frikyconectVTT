@@ -1,0 +1,18 @@
+{
+  "atlasRecord": {
+    "format": 1,
+    "type": "token",
+    "showRing": true,
+    "name": "Adenghar (fede)",
+    "imagePath": "Characters/Images/Adenghar (fede)_169317673.png",
+    "size": 1,
+    "statblockPath": "Characters/Adenghar (fede).md",
+    "playerCharacter": true,
+    "collection": "Default",
+    "tags": [],
+    "thumbnailPath": "Characters/Images/Adenghar (fede)_169317673.png",
+    "id": "token-169317673-ddbi",
+    "createdAt": 1798655113929,
+    "modifiedAt": 1798655113930
+  }
+}

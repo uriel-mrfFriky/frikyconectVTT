@@ -1,0 +1,21 @@
+{
+  "id": "map-consejo-portal",
+  "name": "Consejo 01 - Círculo de llegada",
+  "mapFilePath": "atlas-vtt/assets/Consejo - Círculo de llegada.png",
+  "tags": [],
+  "collection": "Default",
+  "createdAt": 1798657228779,
+  "modifiedAt": 1798657228779,
+  "atlasRecord": {
+    "format": 1,
+    "type": "map",
+    "name": "Consejo 01 - Círculo de llegada",
+    "mapFilePath": "atlas-vtt/assets/Consejo - Círculo de llegada.png",
+    "collection": "Default",
+    "tags": [],
+    "id": "map-consejo-portal",
+    "createdAt": 1798657228779,
+    "modifiedAt": 1798657228779,
+    "thumbnailPath": "atlas-vtt/assets/thumbnails/Consejo_-_C_rculo_de_llegada-4ec82089.webp"
+  }
+}

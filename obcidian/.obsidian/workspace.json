@@ -1,0 +1,352 @@
+{
+  "main": {
+    "id": "f4523580e2b52401",
+    "type": "split",
+    "children": [
+      {
+        "id": "90fc034e5a799956",
+        "type": "tabs",
+        "dimension": 33.60215053763441,
+        "children": [
+          {
+            "id": "3de1d2a5c4bb3257",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Vista gráfica"
+            }
+          },
+          {
+            "id": "ab2e01fdca2cfc03",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Capitulo 1 - Consejo de Aguasprofundas/C1 - Primera sesión.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "C1 - Primera sesión"
+            }
+          },
+          {
+            "id": "3b3446d9d055bb2f",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Mapas Atlas/Consejo de Aguasprofundas/02 - Sala de reunión.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "02 - Sala de reunión"
+            }
+          }
+        ],
+        "currentTab": 2
+      },
+      {
+        "id": "26ffe29422334405",
+        "type": "split",
+        "dimension": 66.39784946236558,
+        "children": [
+          {
+            "id": "bb2231962307c144",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "10a506458bf5564f",
+                "type": "leaf",
+                "state": {
+                  "type": "atlas-vtt",
+                  "state": {
+                    "file": "atlas-vtt/collections/Default/scenes/Consejo 01 - Círculo de llegada.atlasmap",
+                    "mapFilePath": "atlas-vtt/collections/Default/scenes/Consejo 01 - Círculo de llegada.atlasmap",
+                    "tabs": [
+                      {
+                        "id": "tab-1798658141640-ua7jj6",
+                        "filePath": "atlas-vtt/collections/Default/scenes/Consejo 01 - Círculo de llegada.atlasmap",
+                        "displayName": "Consejo 01 - Círculo de llegada",
+                        "isLoaded": true,
+                        "isDirty": false
+                      }
+                    ],
+                    "activeTabId": "tab-1798658141640-ua7jj6",
+                    "viewportPerTab": {
+                      "tab-1798658141640-ua7jj6": {
+                        "centerX": 768,
+                        "centerY": 511.99999999999994,
+                        "scale": 0.43417968749999997
+                      }
+                    }
+                  },
+                  "icon": "map",
+                  "title": "Atlas: Consejo 01 - Círculo de llegada.atlasmap"
+                }
+              }
+            ]
+          },
+          {
+            "id": "e00da16a0f23fe69",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "f0445981f8a6c382",
+                "type": "leaf",
+                "state": {
+                  "type": "atlas-vtt-dashboard",
+                  "state": {},
+                  "icon": "home",
+                  "title": "Panel de Atlas"
+                }
+              }
+            ]
+          }
+        ],
+        "direction": "horizontal"
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "6e7a9cc9a452344f",
+    "type": "split",
+    "children": [
+      {
+        "id": "a07bfd013f895624",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f18146448ff07c18",
+            "type": "leaf",
+            "state": {
+              "type": "zen-tabs",
+              "state": {},
+              "icon": "layers",
+              "title": "Tabs"
+            }
+          },
+          {
+            "id": "d360ab0ffc0a13c7",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Buscar"
+            }
+          },
+          {
+            "id": "2c5e54f4a3a0a4ca",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Marcadores"
+            }
+          },
+          {
+            "id": "796341991e9fbb6c",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorador de archivos"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "61272fcf14f08b42",
+    "type": "split",
+    "children": [
+      {
+        "id": "f13716f8f3d4251f",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ac5ba71d4dc038de",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "atlas-vtt/collections/Default/scenes/Costa de la Espada - Consejo.atlasmap",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Enlaces entrantes"
+            }
+          },
+          {
+            "id": "14a1ed23dfc09e1c",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "atlas-vtt/collections/Default/scenes/Costa de la Espada - Consejo.atlasmap",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Enlaces salientes"
+            }
+          },
+          {
+            "id": "9a98971ff4487f96",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Etiquetas"
+            }
+          },
+          {
+            "id": "43320c21207969a8",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Todas las propiedades"
+            }
+          },
+          {
+            "id": "8cd3fc9069df18bf",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "atlas-vtt/collections/Default/scenes/Costa de la Espada - Consejo.atlasmap",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Esquema"
+            }
+          }
+        ],
+        "currentTab": 4
+      }
+    ],
+    "direction": "horizontal",
+    "width": 200,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Abrir selector rápido": false,
+      "graph:Abrir vista gráfica": false,
+      "canvas:Crear nuevo lienzo": false,
+      "daily-notes:Abrir la nota de hoy": false,
+      "templates:Insertar plantilla": false,
+      "command-palette:Abrir paleta de comandos": false,
+      "bases:Crear nueva base": false,
+      "workspaces:Gestionar disposiciones de espacio de trabajo": false,
+      "atlas-physical-dice:Toggle dice roller": false,
+      "atlas-vtt:Mostrar imagen en la vista de jugadores": false,
+      "atlas-vtt:Abrir Atlas VTT": false,
+      "dndbeyond-importer-for-atlas:Import D&D Beyond character": false,
+      "atlas-spell-effects:Cast a spell effect": false
+    }
+  },
+  "active": "10a506458bf5564f",
+  "lastOpenFiles": [
+    "Mapas Atlas/Consejo de Aguasprofundas/02 - Sala de reunión.md",
+    "Capitulo 1 - Consejo de Aguasprofundas/C1 - Primera sesión.md",
+    "Characters/Kaela (lauti).md",
+    "atlas-vtt/collections/Default/scenes/Consejo 01 - Círculo de llegada.atlasmap",
+    "Mapas Atlas/Consejo de Aguasprofundas/01 - Círculo de llegada.md",
+    "Capitulo 1 - Consejo de Aguasprofundas/C1 - Segunda sesión.md",
+    "Characters/Valerius Vane (gasty).md",
+    "atlas-vtt/collections/Default/scenes/Consejo 02 - Sala de reunión.atlasmap",
+    "atlas-vtt/collections/Default/scenes/Costa de la Espada - Consejo.atlasmap",
+    "atlas-vtt/assets/thumbnails/Consejo_-_C_rculo_de_llegada-4ec82089.webp",
+    "atlas-vtt/assets/thumbnails/Consejo_-_Sala_de_reuni_n-fb173281.webp",
+    "Mapas Atlas/Consejo de Aguasprofundas",
+    "atlas-vtt/collections/Default/tokens/token-consejo-remallia.json",
+    "atlas-vtt/collections/Default/tokens/token-consejo-leosin.json",
+    "atlas-vtt/collections/Default/scenes/scene-consejo-sala.json",
+    "atlas-vtt/collections/Default/scenes/scene-consejo-portal.json",
+    "atlas-vtt/collections/Default/scenes/Consejo 02 - Sala de reunión.thumb.jpg",
+    "atlas-vtt/collections/Default/scenes/Consejo 01 - Círculo de llegada.thumb.jpg",
+    "atlas-vtt/collections/Default/maps/map-consejo-sala.json",
+    "atlas-vtt/collections/Default/maps/map-consejo-portal.json",
+    "atlas-vtt/assets/Consejo - Sala de reunión.png",
+    "atlas-vtt/assets/Consejo - Remallia.png",
+    "atlas-vtt/assets/Consejo - Leosin.png",
+    "atlas-vtt/assets/Consejo - Círculo de llegada.png",
+    "Characters/Kael Veyr.md",
+    "Characters/Kael Veyr (negrito).md",
+    "Characters/Images/Kael Veyr_170667740.png",
+    "Characters/Images/Valerius Vane (gasty)_169276483.png",
+    "Characters/Adenghar (fede).md",
+    "Personajes jugadores/Valerius Vane.md",
+    "Personajes jugadores/Kaela.md",
+    "Personajes jugadores/Adenghar.md",
+    "Ficha - Dala Silmerhelve.md",
+    "Mapas Atlas/Costa de la Espada/Lugar - Pozo de los Dragones.md",
+    "Ficha - Leosin Erlanthar.md",
+    "2026-12-29.md",
+    "Mapas Atlas/Costa de la Espada/Lugar - Aguasprofundas.md",
+    "Ficha - Connerad Brawnanvil.md",
+    "Mapas Atlas/Costa de la Espada/Lugar - Puerta de Baldur.md",
+    "Mapas Atlas/Costa de la Espada/Lugar - Luskan.md",
+    "Mapas Atlas/Costa de la Espada/Mapa - Costa de la Espada - Consejo.md",
+    "Mapas Atlas/Costa de la Espada/Mapa regional - Costa de la Espada.md",
+    "Sin título 2.canvas",
+    "Ficha - Varram.md",
+    "Ficha - Delaan Winterhound.md",
+    "Capitulo 1 - Consejo de Aguasprofundas/Ficha - Dala Silmerhelve.md",
+    "Capitulo 1 - Consejo de Aguasprofundas/C1 - Mesa del Consejo.canvas",
+    "Sin título 1.canvas",
+    "Sin título.canvas"
+  ]
+}

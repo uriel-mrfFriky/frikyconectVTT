@@ -1,0 +1,21 @@
+{
+  "id": "map-1798580576162-prblpp",
+  "name": "Costa de la Espada",
+  "mapFilePath": "atlas-vtt/assets/Costa_de_la_Espada_1798580575987_b7lz42.png",
+  "tags": [],
+  "collection": "Default",
+  "createdAt": 1798580576162,
+  "modifiedAt": 1798580576162,
+  "atlasRecord": {
+    "format": 1,
+    "type": "map",
+    "name": "Costa de la Espada",
+    "mapFilePath": "atlas-vtt/assets/Costa_de_la_Espada_1798580575987_b7lz42.png",
+    "collection": "Default",
+    "tags": [],
+    "thumbnailPath": "atlas-vtt/assets/thumbnails/Costa_de_la_Espada_1798580575987_b7lz42-68c56d7e.webp",
+    "id": "map-1798580576162-prblpp",
+    "createdAt": 1798580576162,
+    "modifiedAt": 1798580576162
+  }
+}

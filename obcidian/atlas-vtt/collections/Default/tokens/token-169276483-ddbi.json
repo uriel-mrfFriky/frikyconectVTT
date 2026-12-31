@@ -1,0 +1,18 @@
+{
+  "atlasRecord": {
+    "format": 1,
+    "type": "token",
+    "showRing": true,
+    "name": "Valerius Vane (gasty)",
+    "imagePath": "Characters/Images/Valerius Vane (gasty)_169276483.png",
+    "size": 1,
+    "statblockPath": "Characters/Valerius Vane (gasty).md",
+    "playerCharacter": true,
+    "collection": "Default",
+    "tags": [],
+    "thumbnailPath": "Characters/Images/Valerius Vane (gasty)_169276483.png",
+    "id": "token-169276483-ddbi",
+    "createdAt": 1798655200177,
+    "modifiedAt": 1798655200177
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "state": {
+    "lighting": {
+      "ambient": 0.1,
+      "enabled": false
+    },
+    "background": "Mapas Atlas/Costa de la Espada/Costa de la Espada.png",
+    "grid": {
+      "visible": false,
+      "measurementType": "units",
+      "unitType": "feet",
+      "offsetX": 0,
+      "snapToGrid": false,
+      "type": "square",
+      "size": 70,
+      "autoDetect": false,
+      "enabled": false,
+      "lineWidth": 1,
+      "unitDistance": 5,
+      "opacity": 0.5,
+      "lineType": "solid",
+      "offsetY": 0
+    },
+    "version": 4,
+    "mapPath": "Mapas Atlas/Costa de la Espada/Costa de la Espada.atlasmap",
+    "schema": "atlas-vtt",
+    "objects": {
+      "tokens": {},
+      "fog": {},
+      "pins": {
+        "pin_region_6": {
+          "x": 435,
+          "name": "Scornubel",
+          "id": "pin_region_6",
+          "notePath": "Mapas Atlas/Costa de la Espada/Lugar - Scornubel.md",
+          "gmOnly": true,
+          "y": 698,
+          "kind": "pin"
+        },
+        "pin_region_7": {
+          "x": 552,
+          "name": "Pozo de los Dragones",
+          "id": "pin_region_7",
+          "notePath": "Mapas Atlas/Costa de la Espada/Lugar - Pozo de los Dragones.md",
+          "gmOnly": true,
+          "y": 650,
+          "kind": "pin"
+        },
+        "pin_region_3": {
+          "x": 142,
+          "name": "Luskan",
+          "id": "pin_region_3",
+          "notePath": "Mapas Atlas/Costa de la Espada/Lugar - Luskan.md",
+          "gmOnly": true,
+          "y": 166,
+          "kind": "pin"
+        },
+        "pin_region_4": {
+          "x": 252,
+          "name": "Puerta de Baldur",
+          "id": "pin_region_4",
+          "notePath": "Mapas Atlas/Costa de la Espada/Lugar - Puerta de Baldur.md",
+          "gmOnly": true,
+          "y": 683,
+          "kind": "pin"
+        },
+        "pin_region_1": {
+          "x": 177,
+          "name": "Aguasprofundas",
+          "id": "pin_region_1",
+          "notePath": "Mapas Atlas/Costa de la Espada/Lugar - Aguasprofundas.md",
+          "gmOnly": true,
+          "y": 405,
+          "kind": "pin"
+        },
+        "pin_region_5": {
+          "x": 351,
+          "name": "Silverymoon",
+          "id": "pin_region_5",
+          "notePath": "Mapas Atlas/Costa de la Espada/Lugar - Silverymoon.md",
+          "gmOnly": true,
+          "y": 224,
+          "kind": "pin"
+        },
+        "pin_region_2": {
+          "x": 127,
+          "name": "Neverwinter",
+          "id": "pin_region_2",
+          "notePath": "Mapas Atlas/Costa de la Espada/Lugar - Neverwinter.md",
+          "gmOnly": true,
+          "y": 228,
+          "kind": "pin"
+        }
+      },
+      "drawings": {},
+      "texts": {},
+      "walls": {},
+      "lights": {}
+    },
+    "camera": {
+      "x": 0,
+      "y": 0,
+      "scale": 1
+    },
+    "name": "Costa de la Espada",
+    "tokenSettings": {
+      "showInstanceBadges": true,
+      "showHPBars": true,
+      "tokenRingSize": 1,
+      "showStressBars": false,
+      "showNameplates": false
+    }
+  },
+  "version": 4
+}
