@@ -1,9 +1,6 @@
 name: Publish the player page
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['pluguin/online-client/**', 'pluguin/src/app/**', 'pluguin/vendor/atlas/**', 'pluguin/vendor/tabletop/**', 'pluguin/vite/**', 'pluguin/vite.page.config.mts', 'pluguin/package.json', 'pluguin/package-lock.json', 'pluguin/scripts/**', 'pluguin/tsconfig.json']
 permissions:
   contents: read
   pages: write

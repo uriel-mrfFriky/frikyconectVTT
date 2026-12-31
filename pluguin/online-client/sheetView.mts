@@ -296,7 +296,8 @@ export class SheetView {
         inputs.set(key, scores); row.append(group);
       } else {
         const input = key === 'description' ? this.el('textarea', '') : this.el('input', '');
-        input.value = String(base[key] ?? '');
+        const value = base[key];
+        input.value = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
         input.maxLength = key === 'description' ? 4000 : key === 'ac' || key === 'hp' ? 80 : 120;
         if (typeof base[key] === 'number' && input.tagName === 'INPUT') {
           const number = input as HTMLInputElement;

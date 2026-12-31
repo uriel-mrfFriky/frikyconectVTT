@@ -8,16 +8,27 @@ export type EditableSheet = Partial<Record<Exclude<EditField, 'stats' | ListFiel
   & Partial<Record<ListField, EditItem[]>> & { stats?: number[] };
 export interface SheetEdit { base: EditableSheet; values: EditableSheet }
 
+function isEditItem(entry: unknown): boolean {
+  if (typeof entry === 'string') return entry.length <= 2000;
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return false;
+  const item = entry as Record<string, unknown>;
+  return Object.keys(item).every(key => key === 'name' || key === 'desc')
+    && typeof item.name === 'string' && item.name.length <= 120
+    && typeof item.desc === 'string' && item.desc.length <= 2000;
+}
+
 export function isEditableSheet(value: unknown): value is EditableSheet {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   return Object.entries(value).every(([key, item]) => {
     if (!(EDIT_FIELDS as readonly string[]).includes(key)) return false;
     if (key === 'stats') return Array.isArray(item) && item.length === 6 && item.every(n => Number.isInteger(n) && n >= 1 && n <= 30);
-    if ((LIST_FIELDS as readonly string[]).includes(key)) return Array.isArray(item) && item.length <= 32
-      && (item.every(entry => typeof entry === 'string') || item.every(entry => typeof entry === 'object')) && item.every(entry =>
-      (typeof entry === 'string' && entry.length <= 2000) || (!!entry && typeof entry === 'object' && !Array.isArray(entry)
-        && Object.keys(entry).every(k => k === 'name' || k === 'desc')
-        && typeof entry.name === 'string' && entry.name.length <= 120 && typeof entry.desc === 'string' && entry.desc.length <= 2000));
+    if ((LIST_FIELDS as readonly string[]).includes(key)) {
+      if (!Array.isArray(item)) return false;
+      const entries: unknown[] = item;
+      return entries.length <= 32
+        && (entries.every(entry => typeof entry === 'string') || entries.every(entry => typeof entry === 'object'))
+        && entries.every(isEditItem);
+    }
     if (key === 'ac' || key === 'hp') return (typeof item === 'number' && Number.isFinite(item) && item >= 0 && item <= 9999)
       || (typeof item === 'string' && item.length <= 80);
     return typeof item === 'string' && item.length <= (key === 'description' ? 4000 : 120);
