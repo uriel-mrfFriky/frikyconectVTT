@@ -396,9 +396,6 @@ allies: |-
 appearance:
 ---
 
-```dnd-sheet-launcher-atlas
-charId:169317673
-```
 
 
 

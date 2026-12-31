@@ -38,6 +38,7 @@ export const SHEET_LIMITS = {
 export const ABILITY_NAMES = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'] as const;
 
 import { isEditableSheet, type EditableSheet } from './sheetEdit';
+import { isPlayState, type PlayState } from './playState';
 
 export interface SheetResource {
   name: string;
@@ -95,6 +96,8 @@ export interface TokenSheet {
   sheet: PlayerSheet | null;
   /** Explicitly selected note fields the GM has made editable. */
   editable?: EditableSheet;
+  /** Hit points, slots, hit dice and spells the player spends and rolls (`playState.ts`). */
+  play?: PlayState;
   /** The stat block as Atlas draws it (`sheetCards.ts`), shown in place of `sheet` where a page can; absent where Atlas draws none. */
   card?: SheetCard;
 }
@@ -496,7 +499,8 @@ export function isTokenSheets(value: unknown): value is TokenSheet[] {
     && isText(entry.tokenId, 128) && entry.tokenId.length > 0 && isTextOrNull(entry.name, SHEET_LIMITS.name)
     && Array.isArray(entry.resources) && entry.resources.length <= SHEET_LIMITS.resources && entry.resources.every(isSheetResource)
     && (entry.sheet === null || isPlayerSheet(entry.sheet)) && (entry.card === undefined || isSheetCard(entry.card))
-    && (entry.editable === undefined || isEditableSheet(entry.editable)));
+    && (entry.editable === undefined || isEditableSheet(entry.editable))
+    && (entry.play === undefined || isPlayState(entry.play)));
 }
 
 /** A resource colour as a sheet may carry it. */

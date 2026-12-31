@@ -6,6 +6,8 @@
 import { TFile, type App, type EventRef } from 'obsidian';
 import { editableFields, isSheetEdit, type EditableSheet, type SheetEdit } from '../../packages/atlas-host/src/sheets/sheetEdit';
 import type { Character } from '@atlas-vtt/api-types';
+import { applyPlayAction, isPlayAction, readPlayState, type PlayAction, type PlayState } from '../../packages/atlas-host/src/sheets/playState';
+import { tokenHealth } from './stockAtlas';
 import type { StatblockSource } from '../app/online/atlas/toolParts';
 import { linkedCreatures, notePath } from '../../packages/atlas-host/src/sheets/linkedCreature';
 import { templateHidesFields } from '../../packages/atlas-host/src/sheets/templateSheets';
@@ -45,6 +47,32 @@ export function obsidianStatblocks(app: App): StatblockSource {
         Object.assign(front, change.values);
         saved = true;
       });
+      return saved;
+    },
+    play(token: Character): PlayState | undefined {
+      const path = typeof token.statblockPath === 'string' ? notePath(token.statblockPath) : '';
+      const file = path ? app.vault.getAbstractFileByPath(path) : null;
+      if (!(file instanceof TFile)) return undefined;
+      const front = app.metadataCache.getFileCache(file)?.frontmatter as Record<string, unknown> | undefined;
+      const state = front ? readPlayState(front) : undefined;
+      // Damage the GM deals on the map is on the token, not in the note: the token's health is the one shown.
+      const health = state && tokenHealth(app, token.id);
+      return state && health ? { ...state, hp: { ...state.hp, current: health.current, max: health.max } } : state;
+    },
+    async act(token: Character, action: PlayAction): Promise<boolean> {
+      const path = typeof token.statblockPath === 'string' ? notePath(token.statblockPath) : '';
+      const file = path ? app.vault.getAbstractFileByPath(path) : null;
+      if (!(file instanceof TFile) || !isPlayAction(action)) return false;
+      const health = tokenHealth(app, token.id);
+      let saved = false;
+      let current: unknown;
+      let maximum: number | undefined;
+      await app.fileManager.processFrontMatter(file, (front: Record<string, unknown>) => {
+        saved = applyPlayAction(front, action, health ?? undefined);
+        current = front.hp_current;
+        if (action.kind === 'level-up' && typeof front.hp === 'number') maximum = front.hp;
+      });
+      if (saved && health && (action.kind === 'hp' || action.kind === 'long-rest' || action.kind === 'level-up') && typeof current === 'number') health.set(current, maximum);
       return saved;
     },
     read(token: Character): unknown {

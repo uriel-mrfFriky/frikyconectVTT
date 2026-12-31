@@ -38,7 +38,7 @@ import { sheetThrow } from './onlineDice';
 import { rollRefusal } from './onlineRollRefusal';
 import { onlineSceneStatus } from './onlineSceneStatus';
 
-export type CanvasSceneService = Pick<OnlineJoinService, 'attach' | 'image' | 'reconnect' | 'sendDiceRoll' | 'sendTokenMove' | 'sendLaser' | 'sendSheetRoll' | 'sendSheetEdit' | 'sendPing' | 'sendTemplate'>
+export type CanvasSceneService = Pick<OnlineJoinService, 'attach' | 'image' | 'reconnect' | 'sendDiceRoll' | 'sendTokenMove' | 'sendLaser' | 'sendSheetRoll' | 'sendSheetEdit' | 'sendSheetPlay' | 'sendPing' | 'sendTemplate'>
   & Partial<Pick<OnlineJoinService, 'sendNoteRequest' | 'model' | 'miniPainter' | 'boardPainter' | 'wantBoard' | 'images' | 'sendDiceResult' | 'sendSpell' | 'sendColor' | 'playerColor' | 'sendCutsceneReady'>>;
 
 export interface CanvasSceneOptions {
@@ -145,6 +145,7 @@ export class CanvasScene implements OnlineSceneSink {
       panel: dom.sheetPanel, body: dom.sheetBody, tabs: dom.sheetTabs, closeButton: dom.sheetClose, toggleButton: dom.sheetButton,
       onRoll: (tokenId, roll) => this.rollSheet(tokenId, roll),
       onEdit: (tokenId, edit) => this.options.service.sendSheetEdit(tokenId, edit),
+      onPlay: (tokenId, action) => this.options.service.sendSheetPlay(tokenId, action),
       ...(options.active ? { active: options.active } : {}),
       doc,
     });

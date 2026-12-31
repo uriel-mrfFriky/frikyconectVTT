@@ -163,6 +163,21 @@ function mapViews(app: App): StockView[] {
   return found;
 }
 
+/** A token's own health on an open map, or null where no open map tracks it. */
+export function tokenHealth(app: App, tokenId: string): { current: number; max: number; set(current: number, max?: number): void } | null {
+  for (const view of mapViews(app)) {
+    const state = view.atlasStore.getState() as unknown as {
+      objects: { tokens: Record<string, { resources?: Record<string, { current?: unknown; max?: unknown }> }> };
+      updateToken?(id: string, changes: object): void;
+    };
+    const resources = state.objects.tokens[tokenId]?.resources;
+    const hp = resources?.hp;
+    if (!state.updateToken || typeof hp?.current !== 'number' || typeof hp.max !== 'number') continue;
+    return { current: hp.current, max: hp.max, set: (current, max) => state.updateToken!(tokenId, { resources: { ...resources, hp: { ...hp, current, ...(max === undefined ? {} : { max }) } } }) };
+  }
+  return null;
+}
+
 /** The map view the GM works in: the most recent leaf when it is one, else the first open. */
 function activeMapView(app: App): StockView | null {
   const recent = app.workspace.getMostRecentLeaf?.()?.view;

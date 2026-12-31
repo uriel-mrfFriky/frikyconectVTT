@@ -25,6 +25,7 @@ import { combinedSide, writtenSide } from '../../../../packages/atlas-shared/src
 import { buildPlayerSheet } from '../../../../packages/atlas-host/src/sheets/templateSheets';
 import type { EditableSheet, SheetEdit } from '../../../../packages/atlas-host/src/sheets/sheetEdit';
 import { isSheetEdit } from '../../../../packages/atlas-host/src/sheets/sheetEdit';
+import type { PlayAction, PlayState } from '../../../../packages/atlas-host/src/sheets/playState';
 import { cardRollFormula, type SheetCard } from '../../../../packages/atlas-host/src/sheets/sheetCards';
 
 /** A sheets message stays under this, well inside a control message, with room for the envelope. */
@@ -42,6 +43,8 @@ export interface SheetHostOptions {
   readStatblock(token: Character): unknown;
   editable?(token: Character): EditableSheet | undefined;
   edit?(token: Character, change: SheetEdit): Promise<boolean>;
+  play?(token: Character): PlayState | undefined;
+  act?(token: Character, action: PlayAction): Promise<boolean>;
   /** Atlas's card of the token's stat block (`sheetCards.ts`); null or undefined where there is none (yet). */
   readCard?(token: Character): SheetCard | null | undefined;
   /** Calls `listener` when stat blocks may read differently (the statblock plugin updated); returns the stop. */
@@ -157,6 +160,10 @@ export class SheetHost implements SessionHandler {
       void this.editSheet(player, message.tokenId, message.edit);
       return;
     }
+    if (message.type === 'sheet-play') {
+      void this.playSheet(player, message.tokenId, message.action);
+      return;
+    }
     if (message.type !== 'sheet-roll' || !this.options.rollFor) return;
     if (!this.options.control.controls(player.playerId, message.tokenId) || !this.limit.allow(player.playerId, this.now())) return;
     const found = this.sheetRoll(player, message.tokenId, message.roll);
@@ -165,6 +172,30 @@ export class SheetHost implements SessionHandler {
     // The word goes with the roll as its side, not in the formula, so an Atlas before 0.18 (which does not read it) rolls it too.
     const side = combinedSide(found.written, message.roll.side ?? null);
     this.options.rollFor(player, found.formula, { abilityName: found.label, ...(side ? { advantage: side } : {}) });
+  }
+
+  /** A player spends, recovers or rolls something of a token they control and their scene shows. */
+  private async playSheet(player: SessionPlayer, tokenId: string, action: PlayAction): Promise<void> {
+    if (!this.options.control.controls(player.playerId, tokenId) || !this.limit.allow(player.playerId, this.now())) return;
+    const scene = this.sceneOf(player.playerId);
+    const token = scene?.snapshot.objects.tokens[tokenId];
+    if (!scene || !isCharacter(token) || !Object.hasOwn(scene.shown, tokenId)) return;
+    const state = this.options.play?.(token);
+    if (!state) return;
+    try {
+      if (action.kind === 'spell') {
+        const spell = state.spells.find((entry) => entry.index === action.index);
+        const formula = spell?.[action.part];
+        if (spell && formula) this.options.rollFor?.(player, formula, { abilityName: `${spell.name} ${action.part}`.slice(0, SHEET_LIMITS.name) });
+        return;
+      }
+      if (await this.options.act?.(token, action)) {
+        this.cache.clear();
+        this.sendIfChanged(player.playerId);
+      }
+    } catch (error) {
+      console.warn('[Atlas VTT Connect] Could not save the character sheet:', error);
+    }
   }
 
   private async editSheet(player: SessionPlayer, tokenId: string, change: SheetEdit): Promise<void> {
@@ -287,7 +318,8 @@ export class SheetHost implements SessionHandler {
       if (!Object.hasOwn(scene.shown, tokenId) || !isCharacter(token)) continue;
       const card = this.cardOf(token);
       const editable = this.options.edit ? this.options.editable?.(token) : undefined;
-      entries.push({ tokenId, name: displayName(token), resources: resourcesOf(token, definitions), sheet: this.sheetOf(token), ...(card ? { card } : {}), ...(editable ? { editable } : {}) });
+      const play = this.options.act ? this.options.play?.(token) : undefined;
+      entries.push({ tokenId, name: displayName(token), resources: resourcesOf(token, definitions), sheet: this.sheetOf(token), ...(card ? { card } : {}), ...(editable ? { editable } : {}), ...(play ? { play } : {}) });
       if (entries.length >= SHEET_LIMITS.tokens) break;
     }
     return fitSheets(entries);

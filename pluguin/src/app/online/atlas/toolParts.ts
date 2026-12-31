@@ -12,6 +12,7 @@ import { MeasureHost } from '../tools/MeasureHost';
 import type { StockMeasures } from '../../../connect/stockMeasures';
 import type { SheetCard } from '../../../../packages/atlas-host/src/sheets/sheetCards';
 import type { EditableSheet, SheetEdit } from '../../../../packages/atlas-host/src/sheets/sheetEdit';
+import type { PlayAction, PlayState } from '../../../../packages/atlas-host/src/sheets/playState';
 
 /** The tokens the GM assigns players, moved through Atlas's `tokens.move`; without `tokens` there is no host and no control list is sent. */
 export function tokenControlPart(tokens: TokensApi, movesOnTurn?: () => boolean, resources?: (mapPath: string | null) => readonly ResourceDefinition[]): NonNullable<OptionalParts['tokenControl']> {
@@ -81,6 +82,9 @@ export interface StatblockSource {
   read(token: Character): unknown;
   editable?(token: Character): EditableSheet | undefined;
   edit?(token: Character, change: SheetEdit): Promise<boolean>;
+  /** The note's play numbers and spells; undefined where its author did not opt in. */
+  play?(token: Character): PlayState | undefined;
+  act?(token: Character, action: PlayAction): Promise<boolean>;
   /** Atlas's card of the token's stat block (`sheetCards.ts`): undefined while it is drawn, null where there is none. */
   card?(token: Character): SheetCard | null | undefined;
   /** Calls `listener` when stat blocks may read differently; returns the stop. */
@@ -99,6 +103,10 @@ export function sheetHostPart(atlas: Pick<AtlasExtension, 'rules'>, statblocks: 
     ...(statblocks?.editable && statblocks.edit ? {
       editable: (token: Character) => statblocks.editable?.(token),
       edit: (token: Character, change: SheetEdit) => statblocks.edit!(token, change),
+    } : {}),
+    ...(statblocks?.play && statblocks.act ? {
+      play: (token: Character) => statblocks.play?.(token),
+      act: (token: Character, action: PlayAction) => statblocks.act!(token, action),
     } : {}),
     ...(statblocks?.card ? { readCard: (token: Character) => statblocks.card?.(token) ?? null } : {}),
     ...(statblocks ? { onStatblocksChanged: (listener: () => void) => statblocks.onChange(listener) } : {}),

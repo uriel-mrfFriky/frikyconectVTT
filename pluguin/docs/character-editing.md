@@ -32,3 +32,9 @@ If the note changes while a draft is open, saving may fail. Cancel and reopen th
 ## Build and use
 
 Build the Obsidian plugin with `npm run build` and install its generated `dist/main.js`, `dist/styles.css` and the root `manifest.json` in the plugin directory. Build the web client with `npm run build:page`. To use the modified web client, serve the generated `dist-page` and set Connect's **Player page** setting to its URL. The upstream hosted page does not include local changes.
+
+## Playing from the sheet
+
+A note with a `connect-editable` list also gives its player a play panel in the sheet drawer: damage, healing and temporary hit points, using and recovering spell slots and hit dice, attack and damage rolls of the entries in `spellcasting`, and a long rest (full hit points, all slots, half the hit dice). Changes are saved to the note, and to the token's health on an open map.
+
+Characters are managed here, not in D&D Beyond. **Manage character** in the same drawer levels up (hit points gained and the class's hit die; the proficiency bonus and what counts it follow), sets slot and hit die totals, adds and removes spells and limited-use resources, and corrects save, skill and spell numbers. A new level's class features and slots are not filled in by themselves: add them there or with **Edit character**.

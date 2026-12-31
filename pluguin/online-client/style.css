@@ -771,3 +771,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 /* The turn banner (atlas-turn-banner.css draws it; the markup is Atlas's, `turnBannerView.mts`): over the whole table, 2D or 3D,
    above the lists and tools, under a cutscene's black. It takes no clicks. */
 .table .turn-banner { z-index: 10; }
+
+.sheet-play { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.sheet-play-amount { width: 5em; }
+.sheet-play button:disabled { opacity: 0.4; }
+.sheet-manage summary { cursor: pointer; }
+.sheet-manage { display: grid; gap: 4px; }
+.sheet-play input[type="text"] { width: 10em; }
