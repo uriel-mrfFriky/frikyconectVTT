@@ -164,7 +164,7 @@ function mapViews(app: App): StockView[] {
 }
 
 /** A token's own health on an open map, or null where no open map tracks it. */
-export function tokenHealth(app: App, tokenId: string): { current: number; max: number; set(current: number): void } | null {
+export function tokenHealth(app: App, tokenId: string): { current: number; max: number; set(current: number, max?: number): void } | null {
   for (const view of mapViews(app)) {
     const state = view.atlasStore.getState() as unknown as {
       objects: { tokens: Record<string, { resources?: Record<string, { current?: unknown; max?: unknown }> }> };
@@ -173,7 +173,7 @@ export function tokenHealth(app: App, tokenId: string): { current: number; max: 
     const resources = state.objects.tokens[tokenId]?.resources;
     const hp = resources?.hp;
     if (!state.updateToken || typeof hp?.current !== 'number' || typeof hp.max !== 'number') continue;
-    return { current: hp.current, max: hp.max, set: (current) => state.updateToken!(tokenId, { resources: { ...resources, hp: { ...hp, current } } }) };
+    return { current: hp.current, max: hp.max, set: (current, max) => state.updateToken!(tokenId, { resources: { ...resources, hp: { ...hp, current, ...(max === undefined ? {} : { max }) } } }) };
   }
   return null;
 }

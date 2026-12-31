@@ -10,7 +10,7 @@ import { ABILITY_NAMES, modifierOf, rollableName, textParts, type AdvantageSide,
 import { toolIconUrl, type ToolIconName } from '../src/app/online/page/toolIcons';
 import { iconElement } from './icons.mts';
 import { renderCard } from './cardView.mts';
-import type { PlayAction, PlayState } from '../packages/atlas-host/src/sheets/playState';
+import { isPlayAction, type PlayAction, type PlayState } from '../packages/atlas-host/src/sheets/playState';
 import { EDIT_FIELDS, LIST_FIELDS, isEditableSheet, type EditField, type EditableSheet, type EditItem, type SheetEdit } from '../packages/atlas-host/src/sheets/sheetEdit';
 
 export interface SheetViewOptions {
@@ -57,6 +57,7 @@ export class SheetView {
   private editForm: HTMLFormElement | null = null;
   private editingToken: string | null = null;
   private editStatus: HTMLElement | null = null;
+  private managing = false;
   private entries: readonly TokenSheet[] = [];
   private picked: string | null = null;
   private open = false;
@@ -259,6 +260,7 @@ export class SheetView {
       typed('Set temp', (value) => ({ kind: 'temp', value })));
     const pools = (kind: 'slot' | 'hitdie', list: PlayState['slots']): void => {
       for (const pool of list) {
+        if (pool.max === 0) continue;
         row(`${pool.name}: ${pool.max - pool.used} / ${pool.max}`,
           act('Use', { kind, index: pool.index, delta: 1 }, pool.used >= pool.max, `Use ${pool.name}`),
           act('Recover', { kind, index: pool.index, delta: -1 }, pool.used <= 0, `Recover ${pool.name}`));
@@ -266,14 +268,96 @@ export class SheetView {
     };
     pools('slot', play.slots);
     pools('hitdie', play.hitDice);
+    for (const resource of play.resources) {
+      row(`${resource.name}: ${resource.max - resource.used} / ${resource.max}`,
+        act('Use', { kind: 'resource', index: resource.index, delta: 1 }, resource.used >= resource.max, `Use ${resource.name}`),
+        act('Recover', { kind: 'resource', index: resource.index, delta: -1 }, resource.used <= 0, `Recover ${resource.name}`));
+    }
+    for (const which of ['success', 'failure'] as const) {
+      if (current > 0) break;
+      const count = play.death[which];
+      row(`Death saves, ${which}: ${count} / 3`,
+        act('+1', { kind: 'death', which, value: Math.min(3, count + 1) }, count >= 3, `Add a death save ${which}`),
+        act('-1', { kind: 'death', which, value: Math.max(0, count - 1) }, count <= 0, `Remove a death save ${which}`));
+    }
     for (const spell of play.spells) {
-      if (!spell.attack && !spell.damage) continue;
       row(spell.name,
         ...(spell.attack ? [act(`Attack ${spell.attack}`, { kind: 'spell', index: spell.index, part: 'attack' }, false, `${spell.name} attack`)] : []),
         ...(spell.damage ? [act(`Damage ${spell.damage}`, { kind: 'spell', index: spell.index, part: 'damage' }, false, `${spell.name} damage`)] : []));
     }
-    row('Rest', act('Long rest', { kind: 'long-rest' }));
+    row('Rest', act('Short rest', { kind: 'short-rest' }), act('Long rest', { kind: 'long-rest' }));
+    panel.append(this.managePanel(tokenId, play));
     return panel;
+  }
+
+  /** What changes between sessions: levelling up, slot and hit die totals, spells, resources and bonuses. */
+  private managePanel(tokenId: string, play: PlayState): HTMLElement {
+    const details = this.el('details', 'sheet-manage');
+    details.open = this.managing;
+    details.ontoggle = () => { this.managing = details.open; };
+    details.append(this.el('summary', '', `Manage character (level ${play.level})`));
+    const send = (action: PlayAction): void => { if (isPlayAction(action)) this.options.onPlay?.(tokenId, action); };
+    const field = (label: string, type: 'text' | 'number', value = ''): HTMLInputElement => {
+      const input = this.el('input', type === 'number' ? 'sheet-play-amount' : '');
+      input.type = type; input.value = value; input.placeholder = label;
+      input.setAttribute('aria-label', label);
+      return input;
+    };
+    const button = (label: string, run: () => void, title = label): HTMLButtonElement => {
+      const element = this.el('button', 'sheet-roll', label);
+      element.type = 'button';
+      element.setAttribute('aria-label', title);
+      element.onclick = run;
+      return element;
+    };
+    const row = (label: string, ...children: HTMLElement[]): void => {
+      const line = this.el('div', 'sheet-bonuses');
+      line.append(this.el('span', 'sheet-label', label), ...children);
+      details.append(line);
+    };
+    if (play.level < 20 && play.hitDice.length > 0) {
+      const hp = field('Hit points gained', 'number');
+      const die = this.el('select', '');
+      die.setAttribute('aria-label', 'Class that levels up');
+      for (const pool of play.hitDice) {
+        const option = this.el('option', '', pool.name);
+        option.value = String(pool.index);
+        die.append(option);
+      }
+      die.value = String((play.hitDice.find((pool) => pool.max > 0) ?? play.hitDice[0]!).index);
+      row(`Level up to ${play.level + 1}`, die, hp, button('Level up', () => send({ kind: 'level-up', hp: Number(hp.value), die: Number(die.value) })));
+    }
+    const totals = (pool: 'slot' | 'hitdie', list: PlayState['slots']): void => {
+      for (const entry of list) {
+        const input = field(`${entry.name} total`, 'number', String(entry.max));
+        input.onchange = () => { if (input.value !== '') send({ kind: 'pool-max', pool, index: entry.index, value: Number(input.value) }); };
+        row(`${entry.name} total`, input);
+      }
+    };
+    totals('slot', play.slots);
+    totals('hitdie', play.hitDice);
+    const spell = field('New spell', 'text');
+    const attack = field('Attack, like +7', 'text');
+    const damage = field('Damage, like 1d10', 'text');
+    row('Add spell', spell, attack, damage, button('Add spell', () => send({ kind: 'spell-add', name: spell.value.trim(), attack: attack.value.trim(), damage: damage.value.trim() })));
+    for (const entry of play.spells) row(entry.name, button('Remove', () => send({ kind: 'spell-remove', index: entry.index }), `Remove ${entry.name}`));
+    const name = field('New resource', 'text');
+    const uses = field('Uses', 'number', '1');
+    const recharge = this.el('select', '');
+    recharge.setAttribute('aria-label', 'Recovers on');
+    for (const [value, label] of [['long', 'Long rest'], ['short', 'Short rest']] as const) {
+      const option = this.el('option', '', label);
+      option.value = value;
+      recharge.append(option);
+    }
+    row('Add resource', name, uses, recharge, button('Add resource', () => send({ kind: 'resource-add', name: name.value.trim(), max: Number(uses.value), recharge: recharge.value === 'short' ? 'short' : 'long' })));
+    for (const entry of play.resources) row(entry.name, button('Remove', () => send({ kind: 'resource-remove', index: entry.index }), `Remove ${entry.name}`));
+    for (const bonus of play.bonuses) {
+      const input = field(bonus.label, 'number', String(bonus.value));
+      input.onchange = () => { if (input.value !== '') send({ kind: 'bonus', key: bonus.key, value: Number(input.value) }); };
+      row(bonus.label, input);
+    }
+    return details;
   }
 
   private clearEdit(): void {

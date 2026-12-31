@@ -37,4 +37,4 @@ Build the Obsidian plugin with `npm run build` and install its generated `dist/m
 
 A note with a `connect-editable` list also gives its player a play panel in the sheet drawer: damage, healing and temporary hit points, using and recovering spell slots and hit dice, attack and damage rolls of the entries in `spellcasting`, and a long rest (full hit points, all slots, half the hit dice). Changes are saved to the note, and to the token's health on an open map.
 
-Levelling up is done in D&D Beyond; the GM then imports the character again, which replaces the note with what D&D Beyond says (including slots used).
+Characters are managed here, not in D&D Beyond. **Manage character** in the same drawer levels up (hit points gained and the class's hit die; the proficiency bonus and what counts it follow), sets slot and hit die totals, adds and removes spells and limited-use resources, and corrects save, skill and spell numbers. A new level's class features and slots are not filled in by themselves: add them there or with **Edit character**.

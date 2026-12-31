@@ -66,11 +66,13 @@ export function obsidianStatblocks(app: App): StatblockSource {
       const health = tokenHealth(app, token.id);
       let saved = false;
       let current: unknown;
+      let maximum: number | undefined;
       await app.fileManager.processFrontMatter(file, (front: Record<string, unknown>) => {
         saved = applyPlayAction(front, action, health ?? undefined);
         current = front.hp_current;
+        if (action.kind === 'level-up' && typeof front.hp === 'number') maximum = front.hp;
       });
-      if (saved && health && (action.kind === 'hp' || action.kind === 'long-rest') && typeof current === 'number') health.set(current);
+      if (saved && health && (action.kind === 'hp' || action.kind === 'long-rest' || action.kind === 'level-up') && typeof current === 'number') health.set(current, maximum);
       return saved;
     },
     read(token: Character): unknown {

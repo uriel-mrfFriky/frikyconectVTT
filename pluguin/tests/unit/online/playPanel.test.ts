@@ -12,6 +12,7 @@ describe('play panel on the player sheet', () => {
       onRoll: () => true, onPlay: (_token, action) => { sent.push(action); return true; },
     });
     view.receive([{ tokenId: 'hero', name: 'Hero', resources: [], sheet: null, play: {
+      level: 8, resources: [], death: { success: 0, failure: 0 }, bonuses: [],
       hp: { current: 40, max: 56, temp: 0 }, slots: [{ index: 0, name: '1st Level', max: 4, used: 4 }], hitDice: [],
       spells: [{ index: 0, name: 'Eldritch Blast', attack: '+7', damage: '1d10' }],
     } }]);
